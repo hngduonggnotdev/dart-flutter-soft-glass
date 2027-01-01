@@ -60,7 +60,6 @@ class _GlassButtonState extends State<GlassButton> {
     final Widget body = switch (widget.variant) {
       GlassButtonVariant.primary => AnimatedContainer(
         duration: const Duration(milliseconds: 160),
-        padding: widget.padding,
         decoration: BoxDecoration(
           borderRadius: GlassSpacing.borderRadiusPill,
           gradient: LinearGradient(
@@ -80,7 +79,35 @@ class _GlassButtonState extends State<GlassButton> {
             ),
           ],
         ),
-        child: content,
+        child: ClipRRect(
+          borderRadius: GlassSpacing.borderRadiusPill,
+          child: Stack(
+            children: [
+              Padding(padding: widget.padding, child: content),
+              // Liquid water-drop sheen: bright curved highlight pooling
+              // along the top edge of the pill.
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.42),
+                          Colors.white.withValues(alpha: 0.10),
+                          Colors.white.withValues(alpha: 0),
+                          Colors.white.withValues(alpha: 0.14),
+                        ],
+                        stops: const [0.0, 0.38, 0.72, 1.0],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
       GlassButtonVariant.secondary => GlassSurface(
         padding: widget.padding,
