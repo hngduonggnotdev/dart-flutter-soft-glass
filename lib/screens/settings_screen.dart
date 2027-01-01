@@ -143,9 +143,9 @@ class SettingsScreen extends StatelessWidget {
                     ),
                     Slider(
                       value: settings.surfaceOpacity,
-                      min: 0.2,
-                      max: 0.85,
-                      divisions: 13,
+                      min: 0.5,
+                      max: 0.96,
+                      divisions: 23,
                       activeColor: colors.accentSecondary,
                       onChanged: settings.setSurfaceOpacity,
                     ),

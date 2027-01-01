@@ -19,8 +19,8 @@ enum PlatformPreviewMode {
 class GlassSettings extends ChangeNotifier {
   ThemeMode _themeMode = ThemeMode.light;
   PlatformPreviewMode _previewMode = PlatformPreviewMode.auto;
-  double _blurSigma = 20;
-  double _surfaceOpacity = 0.56;
+  double _blurSigma = 24;
+  double _surfaceOpacity = 0.90;
   bool _reduceMotion = false;
   bool _showAmbientOrbs = true;
 
@@ -57,7 +57,7 @@ class GlassSettings extends ChangeNotifier {
   }
 
   void setSurfaceOpacity(double value) {
-    final clamped = value.clamp(0.2, 0.85);
+    final clamped = value.clamp(0.5, 0.96);
     if (_surfaceOpacity == clamped) return;
     _surfaceOpacity = clamped;
     notifyListeners();
@@ -76,8 +76,8 @@ class GlassSettings extends ChangeNotifier {
   }
 
   void resetDefaults() {
-    _blurSigma = 20;
-    _surfaceOpacity = 0.56;
+    _blurSigma = 24;
+    _surfaceOpacity = 0.90;
     _reduceMotion = false;
     _showAmbientOrbs = true;
     _previewMode = PlatformPreviewMode.auto;

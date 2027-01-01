@@ -110,7 +110,7 @@ class GlassSidebar extends StatelessWidget {
             borderRadius: GlassSpacing.borderRadiusMd,
             padding: const EdgeInsets.all(GlassSpacing.md),
             enableShadow: false,
-            opacity: 0.38,
+            opacity: 0.88,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -167,7 +167,7 @@ class _SidebarTileState extends State<_SidebarTile> {
             color: widget.isSelected
                 ? colors.accent.withValues(alpha: 0.14)
                 : (_hovered
-                      ? colors.surfaceTint.withValues(alpha: 0.3)
+                      ? colors.surfaceTint.withValues(alpha: 0.55)
                       : Colors.transparent),
             border: Border.all(
               color: widget.isSelected

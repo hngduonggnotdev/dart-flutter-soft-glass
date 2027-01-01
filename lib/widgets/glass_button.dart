@@ -95,10 +95,10 @@ class _GlassButtonState extends State<GlassButton> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.white.withValues(alpha: 0.28),
-                          Colors.white.withValues(alpha: 0.10),
+                          Colors.white.withValues(alpha: 0.12),
+                          Colors.white.withValues(alpha: 0.04),
                           Colors.white.withValues(alpha: 0),
-                          Colors.white.withValues(alpha: 0.14),
+                          Colors.white.withValues(alpha: 0.06),
                         ],
                         stops: const [0.0, 0.38, 0.72, 1.0],
                       ),
@@ -113,7 +113,7 @@ class _GlassButtonState extends State<GlassButton> {
       GlassButtonVariant.secondary => GlassSurface(
         padding: widget.padding,
         borderRadius: GlassSpacing.borderRadiusPill,
-        opacity: _hovered ? 0.72 : 0.56,
+        opacity: _hovered ? 0.94 : 0.90,
         enableShadow: _hovered,
         child: content,
       ),
@@ -123,7 +123,7 @@ class _GlassButtonState extends State<GlassButton> {
         decoration: BoxDecoration(
           borderRadius: GlassSpacing.borderRadiusPill,
           color: _hovered
-              ? colors.surfaceTint.withValues(alpha: 0.32)
+              ? colors.surfaceTint.withValues(alpha: 0.55)
               : Colors.transparent,
         ),
         child: content,

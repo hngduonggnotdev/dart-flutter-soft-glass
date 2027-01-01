@@ -125,7 +125,7 @@ class _GlassIconAction extends StatelessWidget {
           height: 38,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: colors.surfaceTint.withValues(alpha: 0.42),
+            color: colors.surfaceTint.withValues(alpha: 0.88),
             border: Border.all(color: colors.borderHighlight),
           ),
           alignment: Alignment.center,

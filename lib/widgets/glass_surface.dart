@@ -58,32 +58,27 @@ class GlassSurface extends StatelessWidget {
     final settings = GlassSettingsScope.maybeOf(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    final effectiveBlur = blurSigma ?? settings?.blurSigma ?? 20;
-    final baseOpacity = opacity ?? settings?.surfaceOpacity ?? 0.56;
+    final effectiveBlur = blurSigma ?? settings?.blurSigma ?? 24;
+    final baseOpacity = opacity ?? settings?.surfaceOpacity ?? 0.90;
     final effectiveTint = tintColor ?? colors.surfaceTint;
     final liquid = liquidIntensity.clamp(0.0, 1.5);
 
-    // Liquid accent, frosted body: the tint only thins a touch as liquid
-    // intensity rises. Over a busy map (and over platform views where the
-    // backdrop blur cannot sample the map) the tint is what keeps text
-    // readable, so it stays close to the approved frosted opacity and
-    // the water-drop character comes from the rim/sheen layers instead.
-    final clarity = 1.0 - 0.04 * liquid.clamp(0.0, 1.0);
-    final topAlpha =
-        ((isDark ? baseOpacity * 0.72 : baseOpacity * 1.18) * clarity).clamp(
-          0.05,
-          0.92,
-        );
-    final bottomAlpha =
-        ((isDark ? baseOpacity * 0.48 : baseOpacity * 0.78) * clarity).clamp(
-          0.04,
-          0.85,
-        );
+    // Near-opaque frosted body, like the reference map UI: warm cream
+    // glass at ~0.90 alpha (light) / navy charcoal at ~0.85 (dark) over
+    // a strong blur, so text and icons stay crisp over a busy map or
+    // satellite imagery. The water-drop character is only a thin sheen
+    // on the top edge plus a 1px rim; the body itself never thins out.
+    final topAlpha = (isDark ? baseOpacity - 0.03 : baseOpacity).clamp(
+      0.05,
+      0.94,
+    );
+    final bottomAlpha = (isDark ? baseOpacity - 0.06 : baseOpacity - 0.02)
+        .clamp(0.04, 0.92);
 
     // Slight saturation + brightness lift so colours behind the glass stay
     // vivid, like light passing through water. Cheap static colour matrix
     // composed with the blur.
-    const s = 1.08;
+    const s = 1.02;
     const lumR = 0.2126, lumG = 0.7152, lumB = 0.0722;
     final saturation = ColorFilter.matrix(<double>[
       lumR + (1 - lumR) * s,
@@ -204,7 +199,7 @@ class _LiquidGlassPainter extends CustomPainter {
     canvas.clipRRect(rrect);
 
     final i = intensity;
-    final sheenAlpha = (isDark ? 0.30 : 0.38) * i;
+    final sheenAlpha = (isDark ? 0.10 : 0.14) * i;
 
     // 1. Curved specular band hugging the top edge, fading downwards —
     //    the bright "water drop" highlight. The ellipse top edge makes
@@ -233,13 +228,13 @@ class _LiquidGlassPainter extends CustomPainter {
     final topLinePaint = Paint()
       ..shader = LinearGradient(
         colors: [
-          Colors.white.withValues(alpha: (isDark ? 0.75 : 0.98) * i),
-          Colors.white.withValues(alpha: (isDark ? 0.40 : 0.65) * i),
+          Colors.white.withValues(alpha: (isDark ? 0.45 : 0.55) * i),
+          Colors.white.withValues(alpha: (isDark ? 0.25 : 0.35) * i),
           Colors.white.withValues(alpha: 0.05 * i),
         ],
       ).createShader(rect)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.2;
+      ..strokeWidth = 1.2;
     final inset = rrect.deflate(0.9);
     canvas.drawArc(
       Rect.fromLTWH(inset.left, inset.top, inset.width, inset.height * 1.6),
@@ -256,7 +251,7 @@ class _LiquidGlassPainter extends CustomPainter {
         begin: Alignment.bottomCenter,
         end: Alignment.center,
         colors: [
-          Colors.white.withValues(alpha: (isDark ? 0.16 : 0.22) * i),
+          Colors.white.withValues(alpha: (isDark ? 0.05 : 0.08) * i),
           Colors.white.withValues(alpha: 0),
         ],
       ).createShader(rect);
@@ -272,16 +267,16 @@ class _LiquidGlassPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Colors.white.withValues(alpha: (isDark ? 0.70 : 0.98) * i),
-          Colors.white.withValues(alpha: (isDark ? 0.22 : 0.42) * i),
+          Colors.white.withValues(alpha: (isDark ? 0.40 : 0.50) * i),
+          Colors.white.withValues(alpha: (isDark ? 0.15 : 0.22) * i),
           (isDark ? Colors.black : const Color(0xFF5A6B8A)).withValues(
-            alpha: (isDark ? 0.35 : 0.16) * i,
+            alpha: (isDark ? 0.25 : 0.10) * i,
           ),
         ],
         stops: const [0.0, 0.55, 1.0],
       ).createShader(rect)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.9;
+      ..strokeWidth = 1.0;
     canvas.drawRRect(rrect.deflate(0.65), rimPaint);
 
     // 5. Side specular streaks: vertical light columns hugging the left
@@ -299,7 +294,7 @@ class _LiquidGlassPainter extends CustomPainter {
           end: isLeft ? Alignment.centerRight : Alignment.centerLeft,
           colors: [
             Colors.white.withValues(
-              alpha: ((isLeft ? 0.22 : 0.14) * (isDark ? 0.7 : 1.0) * i).clamp(
+              alpha: ((isLeft ? 0.06 : 0.04) * (isDark ? 0.7 : 1.0) * i).clamp(
                 0.0,
                 0.8,
               ),
@@ -309,16 +304,6 @@ class _LiquidGlassPainter extends CustomPainter {
         ).createShader(sideRect);
       canvas.drawRect(sideRect, sidePaint);
     }
-
-    // 6. Chromatic fringe: a whisper of cyan/magenta split on the rim,
-    //    the tell-tale sign of light refracting through liquid glass.
-    final fringePaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.0
-      ..color = const Color(0xFF7FE7FF).withValues(alpha: 0.20 * i);
-    canvas.drawRRect(rrect.deflate(1.9), fringePaint);
-    fringePaint.color = const Color(0xFFFF9DE2).withValues(alpha: 0.13 * i);
-    canvas.drawRRect(rrect.deflate(2.9), fringePaint);
 
     canvas.restore();
   }

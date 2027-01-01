@@ -28,7 +28,7 @@ Future<T?> showGlassDialog<T>({
               child: GlassSurface(
                 borderRadius: GlassSpacing.borderRadiusXl,
                 padding: const EdgeInsets.all(GlassSpacing.xl),
-                opacity: 0.72,
+                opacity: 0.92,
                 blurSigma: 26,
                 child: builder(dialogContext),
               ),

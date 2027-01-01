@@ -41,6 +41,18 @@ abstract final class GlassTheme {
         ),
         textStyle: textTheme.bodySmall?.copyWith(color: colors.canvasBase),
       ),
+      chipTheme: ChipThemeData(
+        backgroundColor: colors.surfaceTintStrong.withValues(alpha: 0.95),
+        selectedColor: const Color(0xFF6F7D4F),
+        labelStyle: textTheme.labelLarge?.copyWith(
+          color: colors.textPrimary,
+        ),
+        secondaryLabelStyle: textTheme.labelLarge?.copyWith(
+          color: Colors.white,
+        ),
+        side: BorderSide(color: colors.borderHighlight, width: 1),
+        showCheckmark: false,
+      ),
       extensions: <ThemeExtension<dynamic>>[colors],
     );
   }
