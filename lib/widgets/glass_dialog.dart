@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/glass_spacing.dart';
+import 'glass_spring.dart';
 import 'glass_surface.dart';
 
 /// Opens a centered frosted modal dialog with a soft zoom-fade transition.
@@ -15,7 +16,7 @@ Future<T?> showGlassDialog<T>({
     barrierDismissible: barrierDismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.black.withValues(alpha: 0.24),
-    transitionDuration: const Duration(milliseconds: 220),
+    transitionDuration: GlassSpring.entranceDuration,
     pageBuilder: (dialogContext, _, _) {
       return Center(
         child: Padding(
@@ -37,15 +38,27 @@ Future<T?> showGlassDialog<T>({
       );
     },
     transitionBuilder: (_, animation, _, child) {
-      final curved = CurvedAnimation(
+      final fade = CurvedAnimation(
         parent: animation,
-        curve: Curves.easeOutCubic,
+        curve: Curves.easeOut,
+        reverseCurve: Curves.easeIn,
+      );
+      final spring = CurvedAnimation(
+        parent: animation,
+        curve: GlassSpring.curve,
+        reverseCurve: Curves.easeInCubic,
       );
       return FadeTransition(
-        opacity: curved,
+        opacity: fade,
         child: ScaleTransition(
-          scale: Tween<double>(begin: 0.94, end: 1.0).animate(curved),
-          child: child,
+          scale: Tween<double>(begin: 0.92, end: 1.0).animate(spring),
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.03),
+              end: Offset.zero,
+            ).animate(spring),
+            child: child,
+          ),
         ),
       );
     },

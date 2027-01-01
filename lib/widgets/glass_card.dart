@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/glass_colors.dart';
 import '../theme/glass_spacing.dart';
+import 'glass_spring.dart';
 import 'glass_surface.dart';
 
 /// Interactive frosted card with gentle hover elevation for Web/Desktop
@@ -64,8 +65,13 @@ class _GlassCardState extends State<GlassCard> {
             0,
           ),
           child: AnimatedScale(
-            duration: const Duration(milliseconds: 120),
-            scale: _pressed ? 0.985 : 1.0,
+            duration: GlassSpring.reducedMotion(context)
+                ? Duration.zero
+                : (_pressed
+                      ? GlassSpring.pressDuration
+                      : GlassSpring.releaseDuration),
+            curve: _pressed ? GlassSpring.pressCurve : GlassSpring.curve,
+            scale: _pressed ? 0.97 : 1.0,
             child: card,
           ),
         ),

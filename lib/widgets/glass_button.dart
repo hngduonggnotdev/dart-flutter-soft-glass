@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/glass_colors.dart';
 import '../theme/glass_spacing.dart';
+import 'glass_spring.dart';
 import 'glass_surface.dart';
 
 enum GlassButtonVariant { primary, secondary, ghost }
@@ -94,7 +95,7 @@ class _GlassButtonState extends State<GlassButton> {
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                         colors: [
-                          Colors.white.withValues(alpha: 0.42),
+                          Colors.white.withValues(alpha: 0.28),
                           Colors.white.withValues(alpha: 0.10),
                           Colors.white.withValues(alpha: 0),
                           Colors.white.withValues(alpha: 0.14),
@@ -147,9 +148,13 @@ class _GlassButtonState extends State<GlassButton> {
                 : null,
             onTap: widget.onPressed,
             child: AnimatedScale(
-              duration: const Duration(milliseconds: 110),
-              curve: Curves.easeOutCubic,
-              scale: _pressed ? 0.97 : 1.0,
+              duration: GlassSpring.reducedMotion(context)
+                  ? Duration.zero
+                  : (_pressed
+                        ? GlassSpring.pressDuration
+                        : GlassSpring.releaseDuration),
+              curve: _pressed ? GlassSpring.pressCurve : GlassSpring.curve,
+              scale: _pressed ? 0.94 : 1.0,
               child: widget.expand
                   ? SizedBox(width: double.infinity, child: body)
                   : body,

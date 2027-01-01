@@ -63,9 +63,12 @@ class GlassSurface extends StatelessWidget {
     final effectiveTint = tintColor ?? colors.surfaceTint;
     final liquid = liquidIntensity.clamp(0.0, 1.5);
 
-    // Liquid Glass is clear, not milky: as liquid intensity rises the
-    // frosted tint thins out so the backdrop shows through the droplet.
-    final clarity = 1.0 - 0.52 * liquid.clamp(0.0, 1.0);
+    // Liquid accent, frosted body: the tint only thins a touch as liquid
+    // intensity rises. Over a busy map (and over platform views where the
+    // backdrop blur cannot sample the map) the tint is what keeps text
+    // readable, so it stays close to the approved frosted opacity and
+    // the water-drop character comes from the rim/sheen layers instead.
+    final clarity = 1.0 - 0.04 * liquid.clamp(0.0, 1.0);
     final topAlpha =
         ((isDark ? baseOpacity * 0.72 : baseOpacity * 1.18) * clarity).clamp(
           0.05,
@@ -80,13 +83,29 @@ class GlassSurface extends StatelessWidget {
     // Slight saturation + brightness lift so colours behind the glass stay
     // vivid, like light passing through water. Cheap static colour matrix
     // composed with the blur.
-    const s = 1.18;
+    const s = 1.08;
     const lumR = 0.2126, lumG = 0.7152, lumB = 0.0722;
     final saturation = ColorFilter.matrix(<double>[
-      lumR + (1 - lumR) * s, lumG - lumG * s, lumB - lumB * s, 0, 6,
-      lumR - lumR * s, lumG + (1 - lumG) * s, lumB - lumB * s, 0, 6,
-      lumR - lumR * s, lumG - lumG * s, lumB + (1 - lumB) * s, 0, 6,
-      0, 0, 0, 1, 0,
+      lumR + (1 - lumR) * s,
+      lumG - lumG * s,
+      lumB - lumB * s,
+      0,
+      2,
+      lumR - lumR * s,
+      lumG + (1 - lumG) * s,
+      lumB - lumB * s,
+      0,
+      2,
+      lumR - lumR * s,
+      lumG - lumG * s,
+      lumB + (1 - lumB) * s,
+      0,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0,
     ]);
 
     return Container(
@@ -155,9 +174,7 @@ class GlassSurface extends StatelessWidget {
                   ),
                 ),
               ),
-            padding == null
-                ? child
-                : Padding(padding: padding!, child: child),
+            padding == null ? child : Padding(padding: padding!, child: child),
           ],
         ),
       ),
@@ -187,16 +204,16 @@ class _LiquidGlassPainter extends CustomPainter {
     canvas.clipRRect(rrect);
 
     final i = intensity;
-    final sheenAlpha = (isDark ? 0.48 : 0.78) * i;
+    final sheenAlpha = (isDark ? 0.30 : 0.38) * i;
 
     // 1. Curved specular band hugging the top edge, fading downwards —
     //    the bright "water drop" highlight. The ellipse top edge makes
     //    the light pool curve like a droplet surface.
     final sheenRect = Rect.fromLTWH(
       -size.width * 0.15,
-      -size.height * 0.55,
+      -size.height * 0.62,
       size.width * 1.3,
-      size.height * 1.05,
+      size.height * 0.92,
     );
     final sheenPaint = Paint()
       ..shader = RadialGradient(
@@ -207,7 +224,7 @@ class _LiquidGlassPainter extends CustomPainter {
           Colors.white.withValues(alpha: sheenAlpha * 0.35),
           Colors.white.withValues(alpha: 0),
         ],
-        stops: const [0.0, 0.45, 1.0],
+        stops: const [0.0, 0.32, 1.0],
       ).createShader(sheenRect);
     canvas.drawOval(sheenRect, sheenPaint);
 
@@ -225,12 +242,7 @@ class _LiquidGlassPainter extends CustomPainter {
       ..strokeWidth = 2.2;
     final inset = rrect.deflate(0.9);
     canvas.drawArc(
-      Rect.fromLTWH(
-        inset.left,
-        inset.top,
-        inset.width,
-        inset.height * 1.6,
-      ),
+      Rect.fromLTWH(inset.left, inset.top, inset.width, inset.height * 1.6),
       3.35, // just past pi: starts at left edge
       2.75, // sweeps across the top to the right edge
       false,
@@ -244,7 +256,7 @@ class _LiquidGlassPainter extends CustomPainter {
         begin: Alignment.bottomCenter,
         end: Alignment.center,
         colors: [
-          Colors.white.withValues(alpha: (isDark ? 0.26 : 0.48) * i),
+          Colors.white.withValues(alpha: (isDark ? 0.16 : 0.22) * i),
           Colors.white.withValues(alpha: 0),
         ],
       ).createShader(rect);
@@ -262,8 +274,9 @@ class _LiquidGlassPainter extends CustomPainter {
         colors: [
           Colors.white.withValues(alpha: (isDark ? 0.70 : 0.98) * i),
           Colors.white.withValues(alpha: (isDark ? 0.22 : 0.42) * i),
-          (isDark ? Colors.black : const Color(0xFF5A6B8A))
-              .withValues(alpha: (isDark ? 0.35 : 0.16) * i),
+          (isDark ? Colors.black : const Color(0xFF5A6B8A)).withValues(
+            alpha: (isDark ? 0.35 : 0.16) * i,
+          ),
         ],
         stops: const [0.0, 0.55, 1.0],
       ).createShader(rect)
@@ -286,8 +299,10 @@ class _LiquidGlassPainter extends CustomPainter {
           end: isLeft ? Alignment.centerRight : Alignment.centerLeft,
           colors: [
             Colors.white.withValues(
-              alpha: ((isLeft ? 0.42 : 0.26) * (isDark ? 0.7 : 1.0) * i)
-                  .clamp(0.0, 0.8),
+              alpha: ((isLeft ? 0.22 : 0.14) * (isDark ? 0.7 : 1.0) * i).clamp(
+                0.0,
+                0.8,
+              ),
             ),
             Colors.white.withValues(alpha: 0),
           ],

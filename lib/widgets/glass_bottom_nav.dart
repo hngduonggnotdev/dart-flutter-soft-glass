@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/glass_colors.dart';
 import '../theme/glass_spacing.dart';
 import 'glass_sidebar.dart';
+import 'glass_spring.dart';
 import 'glass_surface.dart';
 
 /// Native-style floating pill bottom navigation bar with frosted glass depth.
@@ -82,31 +83,34 @@ class _BottomNavButton extends StatelessWidget {
       child: InkWell(
         borderRadius: GlassSpacing.borderRadiusPill,
         onTap: onTap,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutCubic,
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: GlassSpacing.borderRadiusPill,
-            color: isSelected
-                ? accentColor.withValues(alpha: 0.14)
-                : Colors.transparent,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              item.iconBuilder(color, 20),
-              const SizedBox(height: 3),
-              Text(
-                item.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: color,
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+        child: GlassSpringPress(
+          pressedScale: 0.90,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              borderRadius: GlassSpacing.borderRadiusPill,
+              color: isSelected
+                  ? accentColor.withValues(alpha: 0.14)
+                  : Colors.transparent,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                item.iconBuilder(color, 20),
+                const SizedBox(height: 3),
+                Text(
+                  item.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: color,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -16,6 +16,7 @@ export 'widgets/glass_bottom_nav.dart';
 export 'widgets/glass_button.dart';
 export 'widgets/glass_card.dart';
 export 'widgets/glass_dialog.dart';
+export 'widgets/glass_spring.dart';
 export 'widgets/glass_icon_badge.dart';
 export 'widgets/glass_scaffold.dart';
 export 'widgets/glass_sidebar.dart';
